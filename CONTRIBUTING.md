@@ -38,8 +38,8 @@ Enhancement suggestions are tracked as GitHub issues. When creating an enhanceme
 
 ```bash
 # Clone your fork
-git clone https://github.com/yourusername/thanos.git
-cd thanos/thanos
+git clone https://github.com/Razee4315/THANOS-SNAP
+cd THANOS-SNAP
 
 # Install dependencies
 bun install
