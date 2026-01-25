@@ -2,7 +2,7 @@
 
 <div align="center">
 
-![Thanos Logo](src/assets/logo.svg)
+<img src="src/assets/logo.svg" alt="Thanos Logo" width="120" />
 
 **Perfectly balanced, as all things should be.**
 
