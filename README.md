@@ -23,14 +23,14 @@ A desktop application that randomly removes exactly half of the files in any dir
       <p align="center"><strong>Home Screen</strong></p>
     </td>
     <td width="50%">
-      <img src="screenshot/confirmation.png" alt="Confirmation Modal" width="100%" />
-      <p align="center"><strong>Confirmation</strong></p>
+      <img src="screenshot/Preview-Change.png" alt="Preview Changes" width="100%" />
+      <p align="center"><strong>Preview Changes</strong></p>
     </td>
   </tr>
   <tr>
     <td width="50%">
-      <img src="screenshot/Preview-Change.png" alt="Preview Changes" width="100%" />
-      <p align="center"><strong>Preview Changes</strong></p>
+      <img src="screenshot/confirmation.png" alt="Confirmation Modal" width="100%" />
+      <p align="center"><strong>Confirmation</strong></p>
     </td>
     <td width="50%">
       <img src="screenshot/setting.png" alt="Settings" width="100%" />
