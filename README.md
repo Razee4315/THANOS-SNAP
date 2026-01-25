@@ -2,11 +2,11 @@
 
 <div align="center">
 
-![Thanos Logo](src/assets/logo.svg)
+<img src="src/assets/logo.svg" alt="Thanos Logo" width="120" />
 
 **Perfectly balanced, as all things should be.**
 
-A powerful desktop application that randomly removes exactly half of the files in any directory.
+A desktop application that randomly removes exactly half of the files in any directory.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Tauri](https://img.shields.io/badge/Tauri-2.0-blue.svg)](https://tauri.app/)
@@ -137,7 +137,7 @@ This application permanently deletes files. Use at your own risk. The authors ar
 
 <div align="center">
 
-Made with ⚡ by [Your Name](https://github.com/yourusername)
+Made with ⚡ by [Saqlain Abbas](https://github.com/Razee4315)
 
 **Remember: With great power comes great responsibility.**
 
