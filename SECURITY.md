@@ -12,7 +12,7 @@ If you discover a security vulnerability, please **DO NOT** open a public issue.
 
 Instead, please report it by:
 
-1. **Email**: Send details to [your-email@example.com]
+1. **Email**: Send details to [saqlainrazee@gmail.com]
 2. **Include**:
    - Description of the vulnerability
    - Steps to reproduce
