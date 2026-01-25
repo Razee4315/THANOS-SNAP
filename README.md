@@ -6,7 +6,7 @@
 
 **Perfectly balanced, as all things should be.**
 
-A powerful desktop application that randomly removes exactly half of the files in any directory.
+A desktop application that randomly removes exactly half of the files in any directory.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Tauri](https://img.shields.io/badge/Tauri-2.0-blue.svg)](https://tauri.app/)
