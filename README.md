@@ -14,6 +14,31 @@ A desktop application that randomly removes exactly half of the files in any dir
 
 </div>
 
+## Screenshots
+
+<table>
+  <tr>
+    <td width="50%">
+      <img src="screenshot/home.png" alt="Home Screen" width="100%" />
+      <p align="center"><strong>Home Screen</strong></p>
+    </td>
+    <td width="50%">
+      <img src="screenshot/confirmation.png" alt="Confirmation Modal" width="100%" />
+      <p align="center"><strong>Confirmation</strong></p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%">
+      <img src="screenshot/Preview-Change.png" alt="Preview Changes" width="100%" />
+      <p align="center"><strong>Preview Changes</strong></p>
+    </td>
+    <td width="50%">
+      <img src="screenshot/setting.png" alt="Settings" width="100%" />
+      <p align="center"><strong>Settings</strong></p>
+    </td>
+  </tr>
+</table>
+
 ## Features
 
 - **Random Selection**: Cryptographically random selection of exactly 50% of eligible files
