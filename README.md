@@ -137,7 +137,7 @@ This application permanently deletes files. Use at your own risk. The authors ar
 
 <div align="center">
 
-Made with ⚡ by [Your Name](https://github.com/yourusername)
+Made with ⚡ by [Saqlain Abbas](https://github.com/Razee4315)
 
 **Remember: With great power comes great responsibility.**
 
