@@ -1,169 +1,58 @@
-# THANOS
+# Thanos Snap
 
-<div align="center">
+Pick a folder and see which half survives the draw. Thanos Snap shuffles the eligible files, rounds down, and shows **every choice before anything moves**. Five eligible files give you two picks. With zero or one, there is nothing to move.
 
-<img src="src/assets/logo.svg" alt="Thanos Logo" width="120" />
+![A preview showing the two selected files, three kept files and two exclusions](screenshot/Preview-Change.png)
 
-**Perfectly balanced, as all things should be.**
+> **Use a disposable copy and keep a separate backup.** This version moves originals into a local recovery folder on the same disk. Earlier versions could permanently delete files and folders. Their behavior differs from the version described here.
 
-A desktop application that randomly removes exactly half of the files in any directory.
+## Try a draw
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Tauri](https://img.shields.io/badge/Tauri-2.0-blue.svg)](https://tauri.app/)
-[![React](https://img.shields.io/badge/React-19-61dafb.svg)](https://reactjs.org/)
+1. Open **Thanos Snap** on Windows and select **Choose folder**. Pick a small, ordinary folder on a fixed local NTFS drive.
+2. Check the full path and review **Move**, **Keep** and **Skipped**. Use **Ctrl+F** to search filenames. Filters only change the view. The selection stays fixed until you cancel the preview.
+3. Choose **Review** to see the destination and the full list of picks. To proceed, check the review box, type the exact phrase shown, such as `MOVE 2`, and press **Move 2 files**. Closing the dialog returns to the same selection. Cancelling the preview discards it.
+4. Read the operation log. **Stop** requests a halt. A move already in progress may finish. Completed moves stay in recovery, and the log counts failed and unattempted files separately.
 
-</div>
+Only files directly inside the chosen folder enter the draw. Folders, links, hidden or read-only entries, offline files, dotfiles, executables, common lockfiles, keys and other [protected names](src-tauri/src/policy.rs) are excluded. Thanos Snap never traverses a subfolder to find more candidates.
 
-## Screenshots
+The app rejects unsafe paths, unsupported storage, known system and sync locations, repository trees, ambiguous names and folders with more than 4,000 direct entries. It reads the selected files to verify their contents, so large files take longer. If the folder changes during review, choose it again and inspect a fresh draw. There is no automatic replacement for a missing pick.
 
-<table>
-  <tr>
-    <td width="50%">
-      <img src="screenshot/home.png" alt="Home Screen" width="100%" />
-      <p align="center"><strong>Home Screen</strong></p>
-    </td>
-    <td width="50%">
-      <img src="screenshot/Preview-Change.png" alt="Preview Changes" width="100%" />
-      <p align="center"><strong>Preview Changes</strong></p>
-    </td>
-  </tr>
-  <tr>
-    <td width="50%">
-      <img src="screenshot/confirmation.png" alt="Confirmation Modal" width="100%" />
-      <p align="center"><strong>Confirmation</strong></p>
-    </td>
-    <td width="50%">
-      <img src="screenshot/setting.png" alt="Settings" width="100%" />
-      <p align="center"><strong>Settings</strong></p>
-    </td>
-  </tr>
-</table>
+## Get the files back
 
-## Features
+Choose **Restore files** in the log, or reopen **Recovery** on the home screen under the same Windows account. Use **Review restore**, check the names, then confirm with the separate restore phrase, such as `RESTORE 2`. Existing files block restoration. Resolve any conflicts without overwriting either copy and try again.
 
-- **Random Selection**: Cryptographically random selection of exactly 50% of eligible files
-- **Protected Patterns**: Automatically protects critical files (`.git`, `node_modules`, `.env`, etc.)
-- **Beautiful UI**: Cosmic luxury design with 3 stunning themes
-- **Safe Preview**: Review exactly which files will be removed before execution
-- **Cross-Platform**: Built with Tauri for Windows, macOS, and Linux
-- **Native Performance**: Rust backend for blazing-fast file operations
+The originals are in a visible `Snap Recovery - …` subfolder of the chosen folder. Keep it intact. A complete restore retires the verified empty subfolder. If a crash, changed path, modified file or lost local history prevents automatic restore, open that subfolder in File Explorer. Inspect the originals and move them back manually, keeping both versions of any conflicting file. Losing the disk or deleting that subfolder can lose the originals.
 
-## Themes
+| Choose a folder | Review the move |
+| --- | --- |
+| ![The home screen with a split orbital illustration](screenshot/home.png) | ![Confirmation listing the picks, destination and required phrase](screenshot/confirmation.png) |
+| **Inspect the result** | **Return to a saved move** |
+| ![Operation log with separate status counts](screenshot/result.png) | ![Recovery view with a saved move and manual steps](screenshot/recovery.png) |
 
-Choose from 3 carefully crafted themes:
+**Settings** includes Eclipse, Daylight and Nebula themes and a reduced-motion preference. The app also respects the Windows motion preference. Fonts, icons and illustrations are bundled locally.
 
-- **Cosmic** (Default): Deep purple-black with gold accents
-- **Midnight**: Dark blue with electric blue highlights  
-- **Void**: True black with crimson power
+## Build on Windows
 
-## Installation
+Use Windows x64 with WebView2, Visual Studio C++ build tools and the Windows SDK, stable Rust with the MSVC toolchain, Bun and Node.js. The commands below assume this version of the source is checked out. The [repository](https://github.com/Razee4315/THANOS-SNAP) and [release history](https://github.com/Razee4315/THANOS-SNAP/releases) may contain older builds.
 
-### Download Pre-built Binary
-
-Download the latest release for your platform from the [Releases](https://github.com/yourusername/thanos/releases) page.
-
-### Build from Source
-
-**Prerequisites:**
-- [Rust](https://www.rust-lang.org/tools/install) (latest stable)
-- [Node.js](https://nodejs.org/) 18+ or [Bun](https://bun.sh/)
-- Platform-specific dependencies for Tauri ([see docs](https://tauri.app/v2/guides/prerequisites/))
-
-**Steps:**
-
-```bash
-# Clone the repository
-git clone https://github.com/yourusername/thanos.git
-cd thanos/thanos
-
-# Install dependencies
-npm install
-# or
-bun install
-
-# Run in development mode
-npm run tauri dev
-
-# Build for production
-npm run tauri build
+```powershell
+git clone https://github.com/Razee4315/THANOS-SNAP.git
+cd THANOS-SNAP
+bun install --frozen-lockfile --ignore-scripts
+bun run test
+bun run tauri dev
 ```
 
-## Usage
+Use the desktop app to exercise the native picker. To build the executable and both installers from the project root, run
 
-1. **Launch** the application
-2. **Select Directory** - Click the "Select Directory" button and choose a folder
-3. **Preview** - Review the randomly selected files that will be removed
-4. **Confirm** - Type `SNAP` to confirm the deletion
-5. **Execute** - Watch as exactly half of the eligible items are removed
-
->  **Warning**: This action is **irreversible**. Deleted files cannot be recovered. Always ensure you have backups of important data.
-
-## Protected Patterns
-
-The following patterns are automatically protected from deletion:
-
-- `.git` - Git repository data
-- `.svn` - Subversion data
-- `node_modules` - Node.js dependencies
-- `.env` - Environment variables
-- `.vscode` - VS Code settings
-- `.idea` - JetBrains IDE settings
-- `__pycache__` - Python cache
-- `Cargo.lock` - Rust dependency lock
-- `package-lock.json` - NPM lock file
-
-## Tech Stack
-
-- **Frontend**: React 19 + TypeScript + Vite
-- **Backend**: Rust + Tauri 2.0
-- **Styling**: Custom CSS with Cosmic Luxury design system
-- **Fonts**: Sora (display), Plus Jakarta Sans (body), JetBrains Mono (code)
-
-## Project Structure
-
-```
-thanos/
-├── src/                    # React frontend
-│   ├── components/         # UI components
-│   ├── contexts/          # React contexts
-│   ├── assets/            # Images and static files
-│   └── index.css          # Design system
-├── src-tauri/             # Rust backend
-│   ├── src/               # Rust source code
-│   └── icons/             # Application icons
-└── public/                # Public assets
+```powershell
+node .\node_modules\@tauri-apps\cli\tauri.js build --ci --no-binary-patching -- --locked
 ```
 
-## Contributing
+The executable is `src-tauri\target\release\thanos.exe`. Find the NSIS and MSI installers under `src-tauri\target\release\bundle`. The portable executable uses the installed WebView2 runtime. Preferences and recovery history belong to the local Windows profile and do not travel with the executable.
 
-Contributions are welcome! Please feel free to submit a Pull Request.
+See [Contributing](CONTRIBUTING.md) for the isolated Windows test procedure, [Security](SECURITY.md) for the safeguards and limits, and [Verification](docs/verification.md) for the design comparisons and tested behavior.
 
-1. Fork the repository
-2. Create your feature branch (`git checkout -b feature/AmazingFeature`)
-3. Commit your changes (`git commit -m 'Add some AmazingFeature'`)
-4. Push to the branch (`git push origin feature/AmazingFeature`)
-5. Open a Pull Request
+## Credits
 
-## License
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
-## Disclaimer
-
-This application permanently deletes files. Use at your own risk. The authors are not responsible for any data loss. Always maintain backups of important files.
-
-## Acknowledgments
-
-- Inspired by the this [Repo](https://github.com/soldatov-ss/thanos)
-- Built with [Tauri](https://tauri.app/)
-- UI design inspired by cosmic and luxury aesthetics
-
----
-
-<div align="center">
-
-Made with ⚡ by [Saqlain Abbas](https://github.com/Razee4315)
-
-**Remember: With great power comes great responsibility.**
-
-</div>
+Created by [Saqlain Abbas](https://github.com/Razee4315) and inspired by [soldatov-ss/thanos](https://github.com/soldatov-ss/thanos). Built with Rust, Tauri and React. Distributed under the [MIT license](LICENSE). [Interface and font notices](public/NOTICES.txt) are included.

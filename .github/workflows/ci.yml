@@ -6,63 +6,50 @@ on:
   pull_request:
     branches: [main]
 
-jobs:
-  build:
-    permissions:
-      contents: write
-    runs-on: windows-latest
-    
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+permissions:
+  contents: read
 
-      - name: Setup Bun
-        uses: oven-sh/setup-bun@v2
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: oven-sh/setup-bun@v2
         with:
           bun-version: latest
 
-      - name: Setup Rust toolchain
-        uses: dtolnay/rust-toolchain@stable
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
 
-      - name: Cache Rust dependencies
-        uses: swatinem/rust-cache@v2
+      - uses: swatinem/rust-cache@v2
         with:
           workspaces: './src-tauri -> target'
 
-      - name: Install frontend dependencies
-        run: bun install
+      - name: Install locked frontend dependencies
+        run: bun install --frozen-lockfile --ignore-scripts
 
-      - name: Type check TypeScript
-        run: bun run tsc --noEmit
+      - name: Test the interface
+        run: bun run test
 
-      - name: Build frontend
+      - name: Type check and build the interface
         run: bun run build
 
-      - name: Check Rust code
-        working-directory: src-tauri
-        run: cargo check
+      - name: Check Rust formatting
+        run: cargo fmt --manifest-path src-tauri/Cargo.toml -- --check
 
-      - name: Build Tauri application
-        uses: tauri-apps/tauri-action@v0
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        with:
-          tagName: thanos-v${{ github.run_number }}
-          releaseName: 'Thanos Build #${{ github.run_number }}'
-          releaseBody: |
-            ## Automated Build
-            
-            This is an automated build from the `${{ github.ref_name }}` branch.
-            
-            **Commit:** ${{ github.sha }}
-            
-            ## Downloads
-            
-            Download the installer for your platform below.
-            
-            ---
-            Built automatically with GitHub Actions
-          releaseDraft: false
-          prerelease: ${{ github.ref_name != 'main' }}
-          includeRelease: true
-          includeUpdaterJson: false
+      - name: Check Windows code
+        run: cargo clippy --locked --manifest-path src-tauri/Cargo.toml --all-targets --features tauri/custom-protocol -- -D warnings
+
+      - name: Test with a dedicated synthetic lab outside the checkout
+        shell: pwsh
+        run: |
+          $lab = Join-Path $env:RUNNER_TEMP ('SnapLab-' + [guid]::NewGuid().ToString('N'))
+          New-Item -ItemType Directory -Path $lab -ErrorAction Stop
+          .\scripts\test-windows.ps1 -Lab $lab
+
+      - name: Build the Windows executable
+        run: cargo build --locked --release --manifest-path src-tauri/Cargo.toml --features tauri/custom-protocol

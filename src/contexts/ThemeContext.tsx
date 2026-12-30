@@ -1,47 +1,39 @@
-import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
-import { Theme, ThemeName, themes, applyTheme } from '../themes';
+import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
+import type { ThemeName } from '../types'
+import { readSetting, writeSetting } from '../utils'
 
-interface ThemeContextType {
-    currentTheme: Theme;
-    themeName: ThemeName;
-    setTheme: (themeName: ThemeName) => void;
+export const themes: Record<ThemeName, string> = {
+  eclipse: 'Eclipse', daylight: 'Daylight', nebula: 'Nebula',
 }
 
-const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
+function initialTheme(): ThemeName {
+  const saved = readSetting('thanos-theme')
+  if (saved === 'daylight' || saved === 'nebula' || saved === 'eclipse') return saved
+  return saved === 'midnight' ? 'nebula' : 'eclipse'
+}
+
+type Preferences = {
+  theme: ThemeName
+  setTheme: (value: ThemeName) => void
+  reduce: boolean
+  setReduce: (value: boolean) => void
+}
+const ThemeContext = createContext<Preferences | null>(null)
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
-    const [themeName, setThemeName] = useState<ThemeName>(() => {
-        // Load from localStorage
-        const saved = localStorage.getItem('thanos-theme');
-        // Check if saved theme is valid, otherwise default to 'cosmic'
-        if (saved && (saved === 'cosmic' || saved === 'midnight' || saved === 'void')) {
-            return saved as ThemeName;
-        }
-        return 'cosmic';
-    });
-
-    const currentTheme = themes[themeName];
-
-    useEffect(() => {
-        applyTheme(currentTheme);
-        localStorage.setItem('thanos-theme', themeName);
-    }, [currentTheme, themeName]);
-
-    const setTheme = (newThemeName: ThemeName) => {
-        setThemeName(newThemeName);
-    };
-
-    return (
-        <ThemeContext.Provider value={{ currentTheme, themeName, setTheme }}>
-            {children}
-        </ThemeContext.Provider>
-    );
+  const [theme, setTheme] = useState(initialTheme)
+  const [reduce, setReduce] = useState(() => readSetting('thanos-motion') === 'reduced')
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme
+    document.documentElement.dataset.motion = reduce ? 'reduced' : 'system'
+    writeSetting('thanos-theme', theme)
+    writeSetting('thanos-motion', reduce ? 'reduced' : 'system')
+  }, [theme, reduce])
+  return <ThemeContext.Provider value={{ theme, setTheme, reduce, setReduce }}>{children}</ThemeContext.Provider>
 }
 
 export function useTheme() {
-    const context = useContext(ThemeContext);
-    if (!context) {
-        throw new Error('useTheme must be used within ThemeProvider');
-    }
-    return context;
+  const value = useContext(ThemeContext)
+  if (!value) throw new Error('ThemeProvider is required')
+  return value
 }

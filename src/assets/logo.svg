@@ -1,12 +1,18 @@
-<svg width="512" height="512" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <path d="M50 90L15.359 70V30L50 10V90Z" fill="#6B46C1"/>
-    
-    <path d="M54 12.3L82.5 28.7V34H54V12.3Z" fill="#A0AEC0"/>
-    
-    <rect x="54" y="38" width="30.6" height="8" fill="#A0AEC0"/>
-    
-    <rect x="54" y="50" width="30.6" height="8" fill="#A0AEC0"/>
-    
-    <path d="M54 62H84.6V71.2L54 88.8V62Z" fill="#A0AEC0"/>
-
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="sun" x1=".3" x2=".6" y1="0" y2="1">
+      <stop stop-color="#ffe8a3"/>
+      <stop offset=".48" stop-color="#ffab62"/>
+      <stop offset="1" stop-color="#e66448"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="122" fill="#1a1822"/>
+  <g transform="rotate(-13 256 256)">
+    <path fill="url(#sun)" d="M240 79A178 178 0 0 0 240 433Z"/>
+    <path fill="#ffd288" d="M272 79Q342 85 388 138H272Z"/>
+    <path fill="#ffb66c" d="M272 163H366V223H272Z M388 163H426V201H388Z"/>
+    <path fill="#ff9959" d="M272 248H332V307H272Z M363 252H408V297H363Z"/>
+    <path fill="#f17b50" d="M272 333H365V380H272Z M272 399H359Q323 426 272 433Z"/>
+    <path fill="#ffefc2" d="M418 300Q421 335 455 338Q422 343 418 377Q412 342 380 338Q413 334 418 300"/>
+  </g>
 </svg>
