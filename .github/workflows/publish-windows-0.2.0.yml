@@ -1,0 +1,53 @@
+name: Publish verified Windows v0.2.0
+on:
+  push:
+    branches: ['publish/windows-v0.2.0']
+permissions:
+  contents: write
+jobs:
+  publish:
+    if: github.repository == 'Razee4315/THANOS-SNAP' && github.actor == 'Razee4315'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Verify the three Windows packages and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          repo=Razee4315/THANOS-SNAP
+          target=61d058fd6d2c60d1257a01b369bc06f90fbd76e2
+          test "$(gh api "repos/$repo/branches/release/v0.2.0" --jq '.commit.sha')" = "$target"
+          test "$(gh api "repos/$repo/git/matching-refs/tags/v0.2.0" --jq 'length')" = 0
+          cat > SHA256SUMS.txt <<'SUMS'
+          191240d8b2aca688737407375e51a5abbc3670b204b14dc05ef0481024936375  Thanos-Snap-0.2.0-windows-x64.zip
+          a8da01a06387d08fda5e657367e701b73a4f8cfac24883954d271377fe98d63f  Thanos-Snap-0.2.0-windows-x64-setup.exe
+          02f7d504d3feed065f6845093f4fd7f4a37b36584c15735ad3d1c944dd1eb12f  Thanos-Snap-0.2.0-windows-x64.msi
+          SUMS
+          gh api "repos/$repo/git/blobs/1b93c7b7ef1f8e42ca2003933a3301fe9b0010b8" --jq .content | base64 --decode > "Thanos-Snap-0.2.0-windows-x64.zip"
+          gh api "repos/$repo/git/blobs/5ce6f542f287749b1bfd2c2ec501dce861c3cc16" --jq .content | base64 --decode > "Thanos-Snap-0.2.0-windows-x64-setup.exe"
+          gh api "repos/$repo/git/blobs/79df3813602a070a38728daecb9383cb4bf44897" --jq .content | base64 --decode > "Thanos-Snap-0.2.0-windows-x64.msi"
+          sha256sum --check SHA256SUMS.txt
+          cat > NOTES.md <<'NOTES'
+          ## Windows x64
+          
+          Choose the **portable ZIP** to run without installing. Extract it first, then open `Thanos Snap.exe`. For installation, use the **setup.exe** or **MSI**. Microsoft Edge WebView2 is required. These builds are unsigned. Check the downloads against `SHA256SUMS.txt`.
+          
+          ### What changed
+          - Review a random half of eligible top-level files, rounded down. Folders stay out of the draw.
+          - Check the exact names and type the confirmation before anything moves. Changed or missing files are never substituted.
+          - Move the reviewed files into a local Snap Recovery folder and restore them without overwriting existing files.
+          - See separate kept, moved, skipped and failed counts, plus recovery guidance and accessible themes.
+          
+          ### Before using it
+          Use a folder on a fixed local NTFS drive with at most 4,000 direct entries. Try it first on disposable copies. Keep a separate backup. Recovery stays on the same drive and depends on the recovery folder remaining intact. Earlier versions could permanently delete files and folders.
+          
+          The portable app and the extracted installer payloads were tested on Windows. The installation and uninstall wizards were not exercised.
+          NOTES
+          gh release create v0.2.0 --repo "$repo" --target "$target" --title 'Thanos Snap v0.2.0' --notes-file NOTES.md --draft SHA256SUMS.txt Thanos-Snap-*
+          gh api "repos/$repo/releases" --jq '.[] | select(.tag_name=="v0.2.0" and .draft==true) | .assets[] | [.name,.digest] | @tsv' > uploaded.tsv
+          test "$(wc -l < uploaded.tsv)" -eq 4
+          for asset in SHA256SUMS.txt Thanos-Snap-*; do
+            grep -Fx "$(printf '%s\tsha256:%s' "$asset" "$(sha256sum "$asset" | cut -d' ' -f1)")" uploaded.tsv
+          done
+          gh release edit v0.2.0 --repo "$repo" --draft=false --latest
